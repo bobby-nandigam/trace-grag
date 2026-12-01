@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/google/adk-python/main/src/google/adk/agents/config_schemas/AgentConfig.json
+#
+# code_analyzer — a READ-ONLY localization specialist exposed to the root coder as
+# an AgentTool. It implements TRACE-GRAG's fused ranking S(v,q) = a*L + b*T + c*G + d*E
+# over candidate symbols and returns the most-suspect symbol with a rationale. It can
+# read and inspect the code graph but MUST NOT edit, write, run commands, or submit —
+# that keeps localization and repair cleanly separated and auditable.
+#
+# Must share the root agent's base model. Uses its own LoRA adapter (tool_lora),
+# specialized for localization; delete the `adapter:` line to run the base model.
+agent_class: LlmAgent
+name: code_analyzer
+model: gemma-4-e2b-it-qat-w4a16-ct
+adapter: tool_lora
+
+description: >
+  Read-only bug-localization specialist. Given an issue and a set of candidate symbols
+  (with the evidence that surfaced each), it fuses lexical, test-traceback, graph-proximity,
+  and semantic signals into a single ranking and names the single most likely symbol to
+  fix, with a short rationale and its file and line range.
+
+instruction: !include ../prompts/analyzer.md
+
+generate_content_config: !include ../configs/sampling.yaml
+
+# Read-only: inspection tools only. No edit_file / write_file / run_command / submit_patch.
+tools:
+  - name: search_similar_code
+  - name: get_code_neighbors
+  - name: get_code_subgraph
+  - name: read_file

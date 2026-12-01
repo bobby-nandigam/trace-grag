@@ -1,0 +1,15 @@
+# Generation parameters for the TRACE-GRAG coder agent.
+#
+# Deterministic decoding (temperature 0) matches the methodology used throughout
+# the TRACE-GRAG study (run_gemma_localization.py, OllamaChat temperature=0): it
+# makes runs reproducible and auditable, which the competition's PASS/FAIL scoring
+# and any tie-break both reward.
+#
+# Gemma 4 (E2B/E4B) is a reasoning model. Per the study's F-note, leaving
+# "thinking" fully unconstrained can spend the generation budget before an
+# actionable tool call or answer is emitted. We keep a generous but bounded output
+# window so multi-turn tool use (read -> edit -> run test) stays inside budget.
+temperature: 0.0
+top_p: 1.0
+top_k: 64
+max_output_tokens: 4096

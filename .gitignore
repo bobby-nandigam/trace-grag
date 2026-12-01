@@ -10,3 +10,9 @@ results/localization/*.jsonl
 *.egg-info/
 build/
 dist/
+# generated submission artifacts + training data/weights
+submission.zip
+training/data/
+submission/adapters/*/adapter_config.json
+submission/adapters/*/adapter_model.safetensors
+submission/adapters/*/*.safetensors
