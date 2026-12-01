@@ -1,0 +1,11 @@
+# Training dependencies for the LoRA adapters (CUDA GPU required).
+# Install on the training machine only (Kaggle L4x4 / Colab), not for the ADK submission.
+torch>=2.3
+transformers>=4.44
+peft>=0.12
+trl>=0.9
+datasets>=2.20
+accelerate>=0.33
+bitsandbytes>=0.43      # 4-bit QLoRA; Linux+CUDA only
+safetensors>=0.4
+pyyaml>=6.0

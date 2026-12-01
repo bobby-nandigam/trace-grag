@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/google/adk-python/main/src/google/adk/agents/config_schemas/AgentConfig.json
+#
+# TRACE-GRAG — root developer agent for the Gemma 4 Developer Agent Competition
+# (prediction track). Test-Guided Repository Analysis + Graph-based Evidence
+# Retrieval, expressed against the competition harness tools.
+#
+# Model: Gemma 4 E2B (QAT w4a16). This variant is eligible for BOTH the main
+# leaderboard and the $10,000 small-model bonus prize. To target raw pass-rate
+# on L4x4 instead, change `model` here and in sub_agents/code_analyzer.yaml to
+# gemma-4-12b-it-qat-w4a16-ct (or 31b) and drop the `adapter:` lines unless you
+# retrain the LoRA for that base. Every agent/sub-agent MUST share one base model.
+agent_class: LlmAgent
+name: trace_grag_coder
+model: gemma-4-e2b-it-qat-w4a16-ct
+
+# Optional PEFT LoRA adapter (see adapters/main_lora/). If you have not trained
+# it by the deadline, delete this line to ship the base model with the prompt +
+# skill strategy only — the submission is valid either way.
+adapter: main_lora
+
+description: >
+  A resource-constrained software-engineering agent that localizes and fixes real
+  repository issues. It gathers multi-signal evidence (lexical, semantic, call-graph,
+  and failing-test tracebacks), selects a small connected subgraph of suspect code
+  within a token budget, writes the minimal patch, and verifies it by running tests
+  before submitting.
+
+instruction: !include prompts/system.md
+
+generate_content_config: !include configs/sampling.yaml
+
+# All tools below are provided by the competition harness, except the analyzer,
+# which is a read-only sub-agent exposed as an AgentTool. The agent may ONLY use
+# harness tools or agent_tool sub-agents (no arbitrary code execution outside the
+# sandbox).
+tools:
+  # --- Evidence gathering (the "retrieval" half of TRACE-GRAG) ---
+  - name: search_similar_code      # E2 semantic: top-k nodes by embedding similarity
+  - name: get_code_neighbors       # E3 graph: callers/callees/deps of a symbol
+  - name: get_code_subgraph        # E5 compression: induced subgraph over chosen symbols
+  # --- Repository I/O ---
+  - name: run_command              # lexical grep, running failing tests (E4 test-guided)
+  - name: read_file                # budgeted reads of the top-ranked candidates
+  - name: edit_file                # minimal, targeted edits
+  - name: write_file               # new files only when the fix genuinely requires them
+  # --- Budget + submission ---
+  - name: get_status               # live 12h / per-task budget and patch status
+  - name: submit_patch             # stage intents + capture git diff HEAD
+  # --- Read-only localization specialist (TRACE-GRAG ranking discipline) ---
+  - agent_tool:
+      config_path: sub_agents/code_analyzer.yaml
+
+# The repository-navigation skill carries the ranking heuristic, the test-guided
+# playbook, and the patch-discipline resources the agent loads on demand.
+skills:
+  - repo_navigation

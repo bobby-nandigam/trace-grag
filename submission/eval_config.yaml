@@ -1,0 +1,17 @@
+# Evaluation configuration (optional per the competition rules).
+#
+# The agent has a global 12-hour budget across ALL tasks, inclusive of sandbox setup
+# but excluding patch validation. Per-task limits are optional; we set a conservative
+# cap so one pathological repo (e.g. a very large codebase where localization stalls)
+# cannot starve the rest of the task set. Tune after a dry run against the real task
+# count: global_budget_hours / num_tasks is the break-even per-task share.
+#
+# NOTE: field names here follow the competition's documented eval_config.yaml surface.
+# Confirm the exact keys against HARNESS_README.md in the competition dataset before
+# final submission — see submission/README.md.
+
+# Hard ceiling of wall-clock time any single task may consume.
+per_task_time_limit_seconds: 900        # 15 min/task; e.g. ~48 tasks fit in 12h with margin
+
+# Keep decoding deterministic across the run for reproducibility and tie-breaks.
+deterministic: true
